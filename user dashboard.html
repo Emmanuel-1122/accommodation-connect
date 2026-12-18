@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAMUSTED (USTED) Kumasi Campus — Student Accommodation & Hall Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ustedMaroon: {
+              50: '#fdf2f2',
+              100: '#fbe6e6',
+              200: '#f5c7c7',
+              300: '#ec9c9c',
+              600: '#992424',
+              700: '#7A1C1C',
+              800: '#5C1414',
+              900: '#420D0D',
+              950: '#2B0707',
+            },
+            ustedGold: {
+              100: '#fef3c7',
+              200: '#fde68a',
+              400: '#eab308',
+              500: '#D4A017',
+              600: '#b4830c',
+              700: '#926708',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-slip, #printable-slip * {
+        visibility: visible;
+      }
+      #printable-slip {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-ustedMaroon-100 selection:text-ustedMaroon-900">
+
+  <!-- Top Demo Mode System Banner -->
+  <div class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2 no-print">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-ustedGold-500 text-ustedMaroon-950 tracking-wide">
+        DEMO SIMULATION
+      </span>
+      <span>
+        <strong>AAMUSTED (USTED) Kumasi Campus:</strong> Room assignment and <strong>GH₵50.00</strong> booking payment are interactive demonstrations. A live system will integrate a centralized database, live Mobile Money/Card gateway, and Hall Administration-controlled room allocation.
+      </span>
+    </div>
+    <button onclick="resetDemoState()" class="text-xs font-bold text-ustedMaroon-800 underline hover:text-ustedMaroon-600 transition cursor-pointer shrink-0">
+      Reset Demo State
+    </button>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-ustedMaroon-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md no-print">
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-ustedMaroon-800 focus:outline-none">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-ustedGold-500 text-ustedMaroon-950 font-extrabold flex items-center justify-center text-xs shadow">
+          </div>
+          <div>
+            <p class="font-display font-bold text-sm leading-tight">AAMUSTED Housing</p>
+            <p id="mobile-hall-subtitle" class="text-[11px] text-amber-200">Autonomy Hall • Kumasi</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="navigateTo('notifications')" class="relative p-2 rounded-lg hover:bg-ustedMaroon-800">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="mobile-unread-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-ustedGold-400 rounded-full ring-2 ring-ustedMaroon-900"></span>
+        </button>
+        <button onclick="navigateTo('profile')" id="mobile-avatar-btn" class="w-8 h-8 rounded-full bg-ustedMaroon-700 border border-ustedGold-400 flex items-center justify-center text-xs font-bold">
+          KM
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- Sidebar Navigation (Strictly Student's Affiliated Hall Only) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-ustedMaroon-950 text-slate-100 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl no-print">
+      <div>
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-ustedMaroon-800/80 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ustedGold-400 to-ustedGold-600 text-ustedMaroon-950 font-extrabold flex items-center justify-center text-sm shadow-lg">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-bold text-base tracking-tight text-white">AAMUSTED Portal</h1>
+              <p class="text-xs text-amber-300/90 font-medium">Kumasi Campus (Tanoso)</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-amber-200 hover:bg-ustedMaroon-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Affiliated Hall Scope Badge (Strictly Single Hall Access) -->
+        <div class="px-4 pt-4 pb-2">
+          <div class="bg-ustedMaroon-900/95 border border-ustedMaroon-700/80 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] uppercase tracking-wider font-bold text-amber-300">Affiliated Hall Scope</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Verified
+              </span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-ustedMaroon-800 border border-ustedGold-500/30 flex items-center justify-center text-ustedGold-400 font-bold text-xs shrink-0">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p id="sidebar-hall-name" class="text-sm font-bold text-white truncate">Autonomy Hall</p>
+                <p id="sidebar-locked-halls-caption" class="text-[11px] text-rose-200/75 truncate">Opoku Ware II &amp; Atwima locked</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="px-3 py-3 space-y-1" id="sidebar-nav">
+          <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              Dashboard Overview
+            </span>
+          </button>
+
+          <!-- Single Affiliated Hall Navigation Item Only -->
+          <button data-nav="hall" onclick="navigateTo('hall')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <i data-lucide="landmark" class="w-4 h-4 shrink-0"></i>
+              <span id="nav-affiliated-hall-label" class="truncate">My Hall: Autonomy Hall</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-ustedMaroon-800 text-amber-200 font-semibold shrink-0">Only</span>
+          </button>
+
+          <button data-nav="booking" onclick="navigateTo('booking')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="bed-double" class="w-4 h-4"></i>
+              Accommodation Booking
+            </span>
+            <span id="nav-booking-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-ustedGold-500 text-ustedMaroon-950 font-bold">GH₵50</span>
+          </button>
+
+          <button data-nav="confirmation" onclick="navigateTo('confirmation')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="file-check-2" class="w-4 h-4"></i>
+              Booking &amp; Room Details
+            </span>
+            <span id="nav-room-status-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <button data-nav="notifications" onclick="navigateTo('notifications')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              Notifications
+            </span>
+            <span id="sidebar-unread-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-ustedGold-500 text-ustedMaroon-950">3</span>
+          </button>
+
+          <button data-nav="profile" onclick="navigateTo('profile')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="user-circle" class="w-4 h-4"></i>
+              Student Profile
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Student Mini-Card -->
+      <div class="p-4 border-t border-ustedMaroon-800/80">
+        <div onclick="navigateTo('profile')" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-ustedMaroon-900 transition cursor-pointer">
+          <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-ustedGold-500 to-amber-300 text-ustedMaroon-950 font-extrabold flex items-center justify-center text-sm shadow shrink-0">
+            KM
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-student-name" class="text-sm font-semibold text-white truncate">Kwame Mensah</p>
+            <p id="sidebar-student-id" class="text-[11px] text-rose-200/80 font-mono truncate">AAMUSTED/KUM/2026/04829</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-amber-300"></i>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header (Desktop + Evaluator Hall Switcher Bar) -->
+      <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 no-print">
+        <div class="hidden lg:block">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider" id="breadcrumb-label">AAMUSTED Kumasi / Dashboard</p>
+          <h2 class="font-display text-lg font-bold text-slate-900" id="page-title">Akwaaba, Christine Darko Asuah Jenny! 👋</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 ml-auto w-full lg:w-auto justify-between lg:justify-end">
+          <!-- Discreet Demo Student Profile / Hall Affiliation Switcher Pill -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-ustedMaroon-50 border border-ustedMaroon-200 text-ustedMaroon-900 text-xs">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-ustedMaroon-700 shrink-0"></i>
+            <label for="demo-student-switcher" class="font-semibold text-ustedMaroon-800 whitespace-nowrap">Demo Affiliation:</label>
+            <select id="demo-student-switcher" onchange="switchDemoStudent(this.value)" class="bg-transparent font-bold text-ustedMaroon-950 focus:outline-none cursor-pointer pr-1">
+              <option value="autonomy">Autonomy Hall ( Christine Sey)</option>
+              <option value="opoku_ware">Opoku Ware II Hall (Jeniffer Boateng)</option>
+              <option value="atwima">Atwima Hall (Kofi Brian)</option>
+            </select>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="relative hidden lg:block">
+            <button onclick="toggleNotifDropdown()" id="notif-bell-btn" class="relative p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="header-unread-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-ustedGold-500 text-ustedMaroon-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
+                3
+              </span>
+            </button>
+
+            <!-- Quick Notification Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span class="font-bold text-sm text-slate-800">Hall Notifications</span>
+                <button onclick="markAllNotificationsRead()" class="text-xs font-semibold text-ustedMaroon-700 hover:text-ustedMaroon-900 cursor-pointer">
+                  Mark all read
+                </button>
+              </div>
+              <div id="dropdown-notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </div>
+              <div class="p-2.5 bg-slate-50 border-t border-slate-200 text-center">
+                <button onclick="navigateTo('notifications'); toggleNotifDropdown(false);" class="text-xs font-semibold text-ustedMaroon-700 hover:underline cursor-pointer">
+                  View all hall notifications &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Profile Trigger -->
+          <button onclick="navigateTo('profile')" class="hidden sm:flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+            <div id="header-avatar" class="w-8 h-8 rounded-lg bg-ustedMaroon-800 text-ustedGold-400 font-bold text-xs flex items-center justify-center">
+[12/15/2026 10:13 PM] Emmanuel Darko: KM
+            </div>
+            <div class="text-left">
+              <p id="header-student-name" class="text-xs font-bold text-slate-800 leading-none"> Christine Darko Asuah Jenny</p>
+              <p id="header-student-id" class="text-[11px] text-slate-500 font-mono mt-0.5">AAMUSTED/KUM/2026/04829</p>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Viewport Container -->
+      <div class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6 flex-1">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: STUDENT DASHBOARD OVERVIEW                        -->
+        <!-- ========================================================= -->
+        <section id="view-dashboard" class="view-section space-y-6">
+
+          <!-- Personalized Hero Welcome Card -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-ustedMaroon-950 via-ustedMaroon-800 to-ustedMaroon-700 text-white p-6 sm:p-8 shadow-lg">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div class="space-y-2.5 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-amber-200 text-xs font-medium">
+                  <span class="w-2 h-2 rounded-full bg-ustedGold-400 animate-pulse"></span>
+                  AAMUSTED Kumasi Campus (Tanoso) • 2026/2027 Session
+                </div>
+                <h1 id="hero-welcome-heading" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  Akwaaba, Kwame Mensah!
+                </h1>
+                <p id="hero-welcome-subtext" class="text-sm sm:text-base text-rose-100/95 leading-relaxed">
+                  Welcome to your official AAMUSTED Kumasi Campus student housing dashboard. Your portal access is exclusively linked to <strong class="text-ustedGold-400">Autonomy Hall</strong>. Complete your room booking with the <strong>GH₵50.00</strong> booking fee and stay informed on hall activities.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap sm:flex-nowrap gap-3 shrink-0" id="hero-cta-container">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Decorative accents -->
+            <div class="absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-ustedGold-500/10 pointer-events-none"></div>
+            <div class="absolute right-24 -top-20 w-48 h-48 rounded-full bg-white/5 pointer-events-none"></div>
+          </div>
+
+          <!-- 4 Key Status Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Card 1: Affiliated Hall -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Affiliated Hall</span>
+                <div class="w-9 h-9 rounded-xl bg-ustedMaroon-50 text-ustedMaroon-700 flex items-center justify-center">
+                  <i data-lucide="landmark" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="dash-affiliated-hall" class="text-lg font-bold text-slate-900">Autonomy Hall</p>
+              <p class="text-xs text-ustedMaroon-700 font-medium mt-1 flex items-center gap-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i> Single-Hall Scope Enforced
+              </p>
+            </div>
+
+            <!-- Card 2: Booking Fee & Status -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition">
+     <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Booking Fee (GH₵50.00)</span>
+                <div id="dash-status-icon" class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="dash-booking-status" class="text-lg font-bold text-slate-900">Unpaid / Pending</p>
+              <p id="dash-booking-subtext" class="text-xs text-slate-500 mt-1">GH₵50.00 fee required to allocate</p>
+            </div>
+
+            <!-- Card 3: Allocation Status -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Allocation Status</span>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <i data-lucide="door-open" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="dash-room-number" class="text-lg font-bold text-slate-900">Not Assigned Yet</p>
+              <p id="dash-room-subtext" class="text-xs text-slate-500 mt-1">Assigned automatically after payment</p>
+            </div>
+
+            <!-- Card 4: Unread Notices -->
+            <div onclick="navigateTo('notifications')" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Unread Notices</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-ustedGold-700 flex items-center justify-center">
+                  <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p class="text-lg font-bold text-slate-900"><span id="dash-unread-count">3</span> Hall Alerts</p>
+              <p class="text-xs text-ustedMaroon-700 font-medium mt-1">Click to view hall announcements &rarr;</p>
+            </div>
+          </div>
+
+          <!-- Two-Column Lower Dashboard Section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left 2 Columns: Quick Action Banner & Affiliated Hall Announcements -->
+            <div class="lg:col-span-2 space-y-6">
+
+              <!-- Quick Booking / Room Status Banner Card -->
+              <div id="dash-room-card" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <!-- Populated dynamically by JS -->
+              </div>
+
+              <!-- Latest Affiliated Hall Announcements -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-ustedMaroon-100 text-ustedMaroon-800 flex items-center justify-center">
+                      <i data-lucide="megaphone" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <h3 id="dash-ann-heading" class="font-display font-bold text-base text-slate-900">Autonomy Hall Announcements</h3>
+                      <p class="text-xs text-slate-500">Official notices from Hall Administration &amp; JCR</p>
+                    </div>
+                  </div>
+                  <button onclick="navigateTo('hall')" class="text-xs font-bold text-ustedMaroon-700 hover:text-ustedMaroon-900 cursor-pointer">
+                    Open Hall Portal &rarr;
+                  </button>
+                </div>
+
+                <div id="dash-announcements-list" class="space-y-3">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+    <!-- Right Column: Student Profile Snapshot & Kumasi Campus Hall Scope Policy -->
+            <div class="space-y-6">
+              <!-- Student Info Card -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-display font-bold text-base text-slate-900">Student Summary</h3>
+                  <button onclick="navigateTo('profile')" class="text-xs font-bold text-ustedMaroon-700 hover:underline cursor-pointer">Full Profile</button>
+                </div>
+                <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+                  <div id="dash-card-avatar" class="w-12 h-12 rounded-2xl bg-ustedMaroon-900 text-ustedGold-400 font-extrabold flex items-center justify-center text-base shrink-0">
+                    KM
+                  </div>
+                  <div class="min-w-0">
+                    <p id="dash-card-name" class="font-bold text-slate-900 truncate">Emmanuel Darko</p>
+                    <p id="dash-card-id" class="text-xs text-slate-500 font-mono truncate">AAMUSTED/KUM/2026/04829</p>
+                  </div>
+                </div>
+                <dl class="mt-4 space-y-3 text-sm">
+                  <div class="flex justify-between gap-2">
+                    <dt class="text-slate-500">Affiliated Hall</dt>
+                    <dd id="dash-card-hall" class="font-bold text-ustedMaroon-800">Autonomy Hall</dd>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <dt class="text-slate-500">Programme</dt>
+                    <dd id="dash-card-program" class="font-medium text-slate-800 text-right">B.Sc. Information Technology Education</dd>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <dt class="text-slate-500">Level</dt>
+                    <dd id="dash-card-level" class="font-medium text-slate-800">Level 200</dd>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <dt class="text-slate-500">Booking Fee</dt>
+                    <dd id="dash-fee-pill" class="font-semibold text-amber-700">GH₵50.00 (Unpaid)</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <!-- Kumasi Campus Hall Navigation Scope Notice -->
+              <div class="bg-ustedMaroon-950 text-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
+                <div class="flex items-center gap-2 text-ustedGold-400 font-bold text-sm">
+                  <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                  <span>Kumasi Campus Hall Access Policy</span>
+                </div>
+                <p id="dash-policy-text" class="text-xs text-rose-100/85 leading-relaxed">
+                  Per AAMUSTED Student Affairs policy, your portal restricts navigation and booking strictly to your assigned hall (<strong>Autonomy Hall</strong>). Other Kumasi Campus halls are managed separately and locked from your account.
+                </p>
+                <div id="dash-hall-locks-pills" class="pt-1 flex flex-wrap gap-1.5 text-[11px]">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: MY AFFILIATED HALL (DYNAMIC)                      -->
+        <!-- ========================================================= -->
+        <section id="view-hall" class="view-section hidden space-y-6">
+          <!-- Hall Banner -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="bg-gradient-to-r from-ustedMaroon-950 via-ustedMaroon-900 to-ustedMaroon-700 p-6 sm:p-8 text-white">
+ <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ustedGold-500/20 border border-ustedGold-400/30 text-amber-200 text-xs font-semibold mb-2">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Official AAMUSTED Kumasi Campus Affiliated Hall
+                  </div>
+                  <h2 id="hall-view-title" class="font-display text-2xl sm:text-3xl font-extrabold">Autonomy Hall</h2>
+                  <p id="hall-view-motto" class="text-sm text-rose-100 mt-1">Motto: "Service, Discipline &amp; Academic Excellence" • Tanoso Campus</p>
+                </div>
+                <button id="hall-view-book-btn" onclick="navigateTo('booking')" class="px-5 py-2.5 rounded-xl bg-ustedGold-500 hover:bg-ustedGold-400 text-ustedMaroon-950 font-bold text-sm shadow transition cursor-pointer self-start sm:self-center">
+                  Book Autonomy Hall Room
+                </button>
+              </div>
+            </div>
+
+            <!-- Hall Quick Facts -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-slate-50/70">
+              <div class="p-4 text-center">
+                <p class="text-xs text-slate-500">Residential Blocks</p>
+                <p id="hall-fact-blocks" class="font-bold text-slate-900 mt-0.5">Blocks A, B &amp; C</p>
+              </div>
+              <div class="p-4 text-center">
+                <p class="text-xs text-slate-500">Booking Fee</p>
+                <p class="font-bold text-ustedMaroon-700 mt-0.5">GH₵50.00 Flat Rate</p>
+              </div>
+              <div class="p-4 text-center">
+                <p class="text-xs text-slate-500">Porter's Lodge</p>
+                <p id="hall-fact-porter" class="font-bold text-slate-900 mt-0.5">Main Gate Desk (24/7)</p>
+              </div>
+              <div class="p-4 text-center">
+                <p class="text-xs text-slate-500">Reopening Check-In</p>
+                <p class="font-bold text-slate-900 mt-0.5">Jan 11 – Jan 18, 2027</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hall Content Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left 2 Cols: Full Hall Announcements Feed -->
+            <div class="lg:col-span-2 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <div class="flex items-center justify-between mb-5">
+                  <div>
+                    <h3 id="hall-board-title" class="font-display text-lg font-bold text-slate-900">Autonomy Hall Notice Board</h3>
+                    <p class="text-xs text-slate-500">Official circulars exclusive to affiliated hall residents</p>
+                  </div>
+                  <span id="hall-notice-count" class="px-3 py-1 rounded-full bg-ustedMaroon-50 text-ustedMaroon-800 text-xs font-bold">4 Active Notices</span>
+                </div>
+
+                <div id="full-hall-announcements" class="space-y-4">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Col: Facilities, Hall Administration & Other Halls Directory Note -->
+            <div class="space-y-6">
+              <!-- Facilities Card -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-ustedMaroon-700"></i>
+                  Hall Facilities &amp; Utilities
+                </h3>
+                <ul id="hall-facilities-list" class="space-y-2.5 text-sm text-slate-600">
+                  <!-- Populated by JS -->
+                </ul>
+              </div>
+<!-- Hall Master & Senior Tutor Contacts -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                  <i data-lucide="phone-call" class="w-4 h-4 text-ustedMaroon-700"></i>
+                  Hall Administration &amp; Porter's Lodge
+                </h3>
+                <div id="hall-contacts-list" class="space-y-3 text-sm">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Kumasi Campus Halls Directory Clarification Card -->
+              <div class="bg-slate-900 text-slate-200 rounded-2xl p-5 border border-slate-800 space-y-3">
+                <div class="flex items-center gap-2 text-ustedGold-400 font-bold text-xs uppercase tracking-wider">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                  <span>Kumasi Campus Halls Directory</span>
+                </div>
+                <p id="hall-directory-note" class="text-xs text-slate-300 leading-relaxed">
+                  AAMUSTED Kumasi Campus operates three main halls of residence: <strong>Autonomy Hall</strong>, <strong>Opoku Ware II Hall</strong>, and <strong>Atwima Hall</strong>. Your account is strictly scoped to your affiliated hall. Other halls are managed separately and restricted to their respective affiliated students.
+                </p>
+                <div id="hall-directory-badges" class="space-y-1.5 pt-1 text-xs">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: ACCOMMODATION BOOKING & GH₵50.00 PAYMENT          -->
+        <!-- ========================================================= -->
+        <section id="view-booking" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+              <div>
+                <span id="booking-hall-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ustedMaroon-50 text-ustedMaroon-800 text-xs font-bold mb-2">
+                  <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Autonomy Hall • Kumasi Campus
+                </span>
+                <h2 class="font-display text-2xl font-extrabold text-slate-900">Accommodation Room Booking</h2>
+                <p class="text-sm text-slate-500 mt-1">Select your room preferences below and pay the mandatory <strong>GH₵50.00</strong> Hall Accommodation Booking Fee to receive automatic room assignment.</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-right shrink-0">
+                <p class="text-xs text-amber-900 font-semibold">Hall Booking Fee</p>
+                <p class="text-2xl font-extrabold text-ustedMaroon-950">GH₵50.00</p>
+              </div>
+            </div>
+
+            <!-- Already Booked Alert Banner -->
+            <div id="already-booked-banner" class="hidden mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-sm font-bold text-emerald-950">Active Room Booking Confirmed!</p>
+                  <p class="text-xs text-emerald-800 mt-0.5">Your GH₵50.00 booking fee has been verified and your room has been assigned. View your official slip or reset the demo state to test again.</p>
+     </div>
+              </div>
+              <button onclick="navigateTo('confirmation')" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer">
+                View Allocation Slip
+              </button>
+            </div>
+
+            <!-- Booking Form -->
+            <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div class="lg:col-span-2 space-y-5">
+
+                <!-- Locked Affiliated Hall Field -->
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Affiliated Hall (Pre-Locked by Student Affairs)</label>
+                  <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-bold text-sm">
+                    <span class="flex items-center gap-2">
+                      <i data-lucide="landmark" class="w-4 h-4 text-ustedMaroon-700"></i>
+                      <span id="booking-locked-hall-text">Autonomy Hall — AAMUSTED Kumasi Campus</span>
+                    </span>
+                    <span class="text-xs text-slate-500 font-medium flex items-center gap-1">
+                      <i data-lucide="lock" class="w-3.5 h-3.5"></i> Locked
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Academic Year & Semester -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="academic-year" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Academic Year</label>
+                    <select id="academic-year" onchange="updateSummaryPreview()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-ustedMaroon-600 focus:border-ustedMaroon-600 outline-none">
+                      <option value="2026/2027">2026/2027 Academic Year</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="semester" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Academic Semester</label>
+                    <select id="semester" onchange="updateSummaryPreview()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-ustedMaroon-600 focus:border-ustedMaroon-600 outline-none">
+                      <option value="Full Academic Year">Full Academic Year (Sem 1 &amp; 2)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Room Occupancy Type -->
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Select Room Occupancy Type</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="relative flex items-start gap-3 p-4 rounded-xl border-2 border-ustedMaroon-700 bg-ustedMaroon-50/40 cursor-pointer transition room-type-card">
+                      <input type="radio" name="roomType" value="2-in-a-Room" checked onchange="updateSummaryPreview()" class="mt-1 accent-ustedMaroon-700" />
+                      <div>
+                        <p class="font-bold text-sm text-slate-900">2-in-a-Room</p>
+                        <p class="text-xs text-slate-500 mt-0.5">2 single beds, 2 study desks, shared wardrobe &amp; balcony</p>
+                        <span class="inline-block mt-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-ustedMaroon-100 text-ustedMaroon-800">Standard Twin</span>
+                      </div>
+                    </label>
+<label class="relative flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:border-ustedMaroon-400 cursor-pointer transition room-type-card">
+                      <input type="radio" name="roomType" value="4-in-a-Room" onchange="updateSummaryPreview()" class="mt-1 accent-ustedMaroon-700" />
+                      <div>
+                        <p class="font-bold text-sm text-slate-900">4-in-a-Room</p>
+                        <p class="text-xs text-slate-500 mt-0.5">4 bunk/single beds, spacious quad study layout</p>
+                        <span class="inline-block mt-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Quad Room</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Preferred Block & Floor -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="preferred-block" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preferred Hall Block</label>
+                    <select id="preferred-block" onchange="updateSummaryPreview()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-ustedMaroon-600 focus:border-ustedMaroon-600 outline-none">
+                      <!-- Populated dynamically per hall -->
+                    </select>
+                  </div>
+                  <div>
+                    <label for="preferred-floor" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preferred Floor Level</label>
+                    <select id="preferred-floor" onchange="updateSummaryPreview()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-ustedMaroon-600 focus:border-ustedMaroon-600 outline-none">
+                      <option value="Ground Floor">Ground Floor</option>
+                      <option value="1st Floor">1st Floor</option>
+                      <option value="2nd Floor" selected>2nd Floor</option>
+                      <option value="3rd Floor">3rd Floor</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="emergency-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Emergency Contact / Guardian Name</label>
+                    <input type="text" id="emergency-name" required value="Mr. Samuel Mensah" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ustedMaroon-600 focus:border-ustedMaroon-600 outline-none" />
+                  </div>
+                  <div>
+                    <label for="emergency-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Emergency Contact Phone</label>
+                    <input type="tel" id="emergency-phone" required value="+233 20 441 8820" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ustedMaroon-600 focus:border-ustedMaroon-600 outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Fee Breakdown & Checkout Box -->
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                  <h3 class="font-display font-bold text-base text-slate-900 border-b border-slate-200 pb-3">Fee Breakdown &amp; Summary</h3>
+                  <dl class="space-y-2.5 text-sm">
+                    <div class="flex justify-between gap-2">
+<dt class="text-slate-500">Student</dt>
+                      <dd id="summary-student-name" class="font-bold text-slate-900 text-right">Emmanuel Darko</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-slate-500">Admission No.</dt>
+                      <dd id="summary-student-id" class="font-mono text-xs font-semibold text-slate-800">AAMUSTED/KUM/2026/04829</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-slate-500">Affiliated Hall</dt>
+                      <dd id="summary-hall-name" class="font-bold text-ustedMaroon-800">Autonomy Hall</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-slate-500">Session</dt>
+                      <dd id="summary-session" class="font-medium text-slate-800 text-right">2026/2027 • First Semester</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-slate-500">Room Type</dt>
+                      <dd id="summary-room-type" class="font-medium text-slate-800">2-in-a-Room</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-slate-500">Preference</dt>
+                      <dd id="summary-block-floor" class="font-medium text-slate-800 text-right">Block B • 2nd Floor</dd>
+                    </div>
+                  </dl>
+
+                  <div class="pt-3 border-t border-slate-200 space-y-2 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                      <span>Hall Accommodation Booking Fee</span>
+                      <span class="font-semibold">GH₵50.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                      <span>Gateway Processing Charge</span>
+                      <span class="font-semibold text-emerald-700">GH₵0.00</span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                      <span class="font-bold text-slate-900">Total Payable</span>
+                      <span class="text-xl font-extrabold text-ustedMaroon-800">GH₵50.00</span>
+                    </div>
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/90 text-xs text-amber-950 leading-relaxed">
+                    <strong>Demo Notice:</strong> Clicking below launches a simulated Ghanaian payment gateway (MoMo / Card). Upon confirmation, your room is automatically assigned.
+                  </div>
+                </div>
+
+                <button type="submit" id="proceed-pay-btn" class="w-full py-3.5 px-5 rounded-xl bg-ustedMaroon-800 hover:bg-ustedMaroon-900 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                  <i data-lucide="credit-card" class="w-4 h-4 text-ustedGold-400"></i>
+                  <span>Proceed to Pay GH₵50.00</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: BOOKING CONFIRMATION & ROOM DETAILS               -->
+        <!-- ========================================================= -->
+        <section id="view-confirmation" class="view-section hidden space-y-6">
+
+          <!-- Empty State when Not Booked Yet -->
+          <div id="confirmation-empty-state" class="bg-white rounded-2xl border border-slate-200 p-10 text-center max-w-xl mx-auto shadow-xs space-y-4">
+    <div class="w-16 h-16 rounded-2xl bg-ustedMaroon-50 text-ustedMaroon-700 flex items-center justify-center mx-auto">
+              <i data-lucide="bed-single" class="w-8 h-8"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-900">No Room Allocation Slip Yet</h3>
+            <p id="confirm-empty-desc" class="text-sm text-slate-500 leading-relaxed">
+              You have not completed your Autonomy Hall accommodation booking yet. Pay the <strong>GH₵50.00</strong> booking fee to receive instant room assignment and your official AAMUSTED Kumasi Campus allocation receipt.
+            </p>
+            <button onclick="navigateTo('booking')" class="px-6 py-3 rounded-xl bg-ustedMaroon-800 hover:bg-ustedMaroon-900 text-white font-bold text-sm shadow transition cursor-pointer">
+              Proceed to Accommodation Booking
+            </button>
+          </div>
+
+          <!-- Populated Confirmation & Room Allocation Receipt Card -->
+          <div id="confirmation-slip-container" class="hidden space-y-4">
+            <!-- Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+              <div class="flex items-center gap-2 text-sm text-emerald-800 font-bold">
+                <i data-lucide="badge-check" class="w-5 h-5 text-emerald-600"></i>
+                <span>Official Allocation Confirmed &amp; GH₵50.00 Paid</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-ustedMaroon-800 hover:bg-ustedMaroon-900 text-white text-xs font-bold flex items-center gap-2 shadow-xs cursor-pointer">
+                  <i data-lucide="printer" class="w-4 h-4 text-ustedGold-400"></i>
+                  Print / Download Allocation Slip
+                </button>
+              </div>
+            </div>
+
+            <!-- Printable Slip Card -->
+            <div id="printable-slip" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <!-- Slip Header -->
+              <div class="bg-ustedMaroon-950 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-ustedGold-500 text-ustedMaroon-950 font-extrabold flex flex-col items-center justify-center text-xs shadow">
+                    <span class="text-base leading-none">UST</span>
+                    <span class="text-[9px] tracking-wider mt-0.5">KUMASI</span>
+                  </div>
+                  <div>
+                    <p class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Akenten Appiah-Menka University (AAMUSTED)</p>
+                    <h2 id="slip-hall-heading" class="font-display text-xl sm:text-2xl font-extrabold">Autonomy Hall — Allocation Receipt</h2>
+                    <p class="text-xs text-rose-200/85 mt-0.5">Directorate of Student Affairs • Kumasi Campus (Tanoso)</p>
+                  </div>
+                </div>
+                <div class="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    PAID - GH₵50.00
+                  </span>
+                  <div class="flex items-center gap-2 mt-1">
+                    <span id="slip-ref-number" class="text-xs font-mono font-bold text-amber-200 bg-ustedMaroon-900 px-2.5 py-1 rounded-lg border border-ustedMaroon-700">USTED-BK-2026-8841</span>
+                  </div>
+                </div>
+              </div>
+<!-- Demo Disclaimer Strip inside Slip -->
+              <div class="bg-amber-50 border-b border-amber-200 px-6 py-2.5 text-xs text-amber-950 flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0"></i>
+                <span>
+                  <strong>Demonstration Allocation:</strong> This GH₵50.00 payment and room assignment were generated in demonstration mode. Live AAMUSTED Kumasi Campus deployment integrates a centralized database, live Mobile Money/Card gateway, and Hall Administration-controlled room allocation.
+                </span>
+              </div>
+
+              <!-- Slip Body -->
+              <div class="p-6 sm:p-8 space-y-8">
+                <!-- Highlighted Room Box -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-ustedMaroon-50/70 border border-ustedMaroon-200">
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">Assigned Hall</p>
+                    <p id="slip-hall-name" class="text-base sm:text-lg font-extrabold text-ustedMaroon-950 mt-0.5">Autonomy Hall</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">Block &amp; Floor</p>
+                    <p id="slip-block-floor" class="text-base sm:text-lg font-extrabold text-ustedMaroon-950 mt-0.5">Block B • 2nd Floor</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">Room Number</p>
+                    <p id="slip-room-number" class="text-base sm:text-lg font-extrabold text-ustedMaroon-700 mt-0.5">Room B-204</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">Bed Space</p>
+                    <p id="slip-bed-space" class="text-base sm:text-lg font-extrabold text-ustedMaroon-950 mt-0.5">Bed Space 2</p>
+                  </div>
+                </div>
+
+                <!-- Student & Payment Details Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Student Identification</h4>
+                    <dl class="space-y-2.5 text-sm border-t border-slate-100 pt-3">
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Full Name</dt>
+                        <dd id="slip-student-name" class="font-bold text-slate-900">Emmanuel Darko</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Admission Number</dt>
+                        <dd id="slip-student-id" class="font-mono font-semibold text-slate-900">AAMUSTED/KUM/2026/04829</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Programme &amp; Level</dt>
+                        <dd id="slip-student-prog" class="font-medium text-slate-800 text-right">B.Sc. Cybersecurity and  Digital technologies (L200)</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Student Email</dt>
+                        <dd id="slip-student-email" class="font-medium text-slate-800 break-all">e.darko@st.aamusted.edu.gh</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Phone Number</dt>
+                        <dd id="slip-student-phone" class="font-medium text-slate-800">+233 24 819 3042</dd>
+                      </div>
+                    </dl>
+                  </div>
+[12/15/2026 10:13 PM] Emmanuel Darko: <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Payment &amp; Allocation Details</h4>
+                    <dl class="space-y-2.5 text-sm border-t border-slate-100 pt-3">
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Academic Session</dt>
+                        <dd id="slip-session" class="font-semibold text-slate-900">2026/2027 • First Semester</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Room Occupancy</dt>
+                        <dd id="slip-room-type" class="font-semibold text-slate-900">2-in-a-Room</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Booking Fee Paid</dt>
+                        <dd class="font-extrabold text-emerald-700">GH₵50.00</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Payment Channel</dt>
+                        <dd id="slip-payment-method" class="font-medium text-slate-800">MTN MoMo (Simulated)</dd>
+                      </div>
+                      <div class="flex justify-between gap-2">
+                        <dt class="text-slate-500">Verified Timestamp</dt>
+                        <dd id="slip-timestamp" class="font-medium text-slate-800">—</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+
+                <!-- Assigned Roommates & Check-in Instructions -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 border-t border-slate-200 pt-6">
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Allocated Roommate(s)</h4>
+                    <div id="slip-roommates-list" class="space-y-2.5">
+                      <!-- Populated by JS -->
+                    </div>
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-ustedMaroon-800 flex items-center gap-1.5">
+                      <i data-lucide="key-round" class="w-4 h-4"></i>
+                      Porter's Lodge Check-In Instructions
+                    </h4>
+                    <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+                      <li>Present two (2) printed copies of this receipt and your AAMUSTED Student ID card at the <strong id="slip-porter-hall">Autonomy Hall</strong> Porter's Lodge.</li>
+                      <li>Sign the Hall Resident Inventory Register before collecting your room key.</li>
+                      <li>Key collection is open daily from 7:30 AM to 6:00 PM during reopening week.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 5: NOTIFICATIONS CENTER                              -->
+        <!-- ========================================================= -->
+        <section id="view-notifications" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+              <div>
+                <h2 id="notif-page-title" class="font-display text-xl font-extrabold text-slate-900">Autonomy Hall Notifications &amp; Alerts</h2>
+<p class="text-xs text-slate-500 mt-0.5">JCR updates, Porter's Lodge notices, and room booking confirmations</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Filter Tabs -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                  <button id="notif-filter-all" onclick="setNotificationFilter('all')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">
+                    All
+                  </button>
+                  <button id="notif-filter-unread" onclick="setNotificationFilter('unread')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Unread
+                  </button>
+                </div>
+                <button onclick="markAllNotificationsRead()" class="px-3.5 py-2 rounded-xl bg-ustedMaroon-50 hover:bg-ustedMaroon-100 text-ustedMaroon-800 text-xs font-bold transition cursor-pointer">
+                  Mark All as Read
+                </button>
+              </div>
+            </div>
+
+            <div id="notifications-page-list" class="divide-y divide-slate-100 mt-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 6: STUDENT PROFILE                                   -->
+        <!-- ========================================================= -->
+        <section id="view-profile" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs max-w-4xl">
+            <!-- Top Profile Cover -->
+            <div class="h-28 bg-gradient-to-r from-ustedMaroon-950 via-ustedMaroon-800 to-ustedMaroon-700"></div>
+            <div class="px-6 sm:px-8 pb-8">
+              <div class="relative flex flex-col sm:flex-row sm:items-end justify-between -mt-12 mb-6 gap-4">
+                <div class="flex items-end gap-4">
+                  <div id="profile-avatar" class="w-24 h-24 rounded-2xl bg-ustedMaroon-950 border-4 border-white text-ustedGold-400 font-extrabold text-2xl flex items-center justify-center shadow-md">
+                    KM
+                  </div>
+                  <div class="pb-1">
+                    <h2 id="profile-name-heading" class="font-display text-2xl font-extrabold text-slate-900">Kwame Mensah</h2>
+                    <p id="profile-subtitle" class="text-sm text-slate-500">AAMUSTED Kumasi Campus • Level 200</p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-ustedMaroon-50 border border-ustedMaroon-200 text-ustedMaroon-800 text-xs font-bold self-start sm:self-end">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-ustedMaroon-700"></i>
+                  Verified Student Affairs Record
+                </span>
+              </div>
+
+              <!-- Required Profile Fields Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t border-slate-100">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Full Name</p>
+                  <p id="profile-fullname" class="text-base font-bold text-slate-900 mt-1">Emmanuel Darko</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Admission Number</p>
+                  <p id="profile-admission" class="text-base font-mono font-bold text-slate-900 mt-1">AAMUSTED/KUM/2026/04829</p>
+                </div>
+<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Student Email Address</p>
+                  <p id="profile-email" class="text-base font-semibold text-slate-900 mt-1 break-all">e.darko@st.aamusted.edu.gh</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Phone Number</p>
+                  <p id="profile-phone" class="text-base font-semibold text-slate-900 mt-1">+233 24 819 3042</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Academic Programme</p>
+                  <p id="profile-program" class="text-base font-semibold text-slate-900 mt-1">B.Sc. Cybersecurity and Digital technology</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Academic Level &amp; Campus</p>
+                  <p id="profile-level" class="text-base font-semibold text-slate-900 mt-1">Level 200 • Kumasi Campus (Tanoso)</p>
+                </div>
+
+                <div class="sm:col-span-2 p-4 rounded-xl bg-ustedMaroon-50/70 border border-ustedMaroon-200 flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-ustedMaroon-700">Assigned Affiliated Hall</p>
+                    <p id="profile-hall" class="text-lg font-extrabold text-ustedMaroon-950 mt-0.5">Autonomy Hall</p>
+                    <p class="text-xs text-ustedMaroon-800 mt-0.5">Hall affiliation is officially assigned by the AAMUSTED Directorate of Student Affairs and cannot be altered by students.</p>
+                  </div>
+                  <div class="w-11 h-11 rounded-xl bg-ustedMaroon-900 text-ustedGold-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Institutional Footer with Demo Disclaimer -->
+      <footer class="bg-white border-t border-slate-200 px-4 sm:px-8 py-5 mt-8 text-xs text-slate-500 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-700">Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (AAMUSTED) — Kumasi Campus</p>
+            <p class="mt-0.5 text-slate-500">
+              Demonstration Notice: Room assignment and GH₵50.00 booking payment are interactive simulations. A live system at AAMUSTED Kumasi Campus will integrate a centralized database, live Mobile Money/Card payment gateway, and Hall Administration-controlled room allocation.
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold shrink-0">
+            Tanoso • Kumasi, Ghana
+          </span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SIMULATED GHANAIAN PAYMENT GATEWAY MODAL (GH₵50.00)       -->
+  <!-- ========================================================= -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+<!-- Modal Header -->
+      <div class="bg-ustedMaroon-950 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-ustedGold-500 text-ustedMaroon-950 font-extrabold flex items-center justify-center text-xs">
+            GH₵
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-sm">AAMUSTED PayGate (Simulated)</h3>
+            <p id="modal-hall-subtitle" class="text-[11px] text-amber-200">Autonomy Hall Accommodation Fee</p>
+          </div>
+        </div>
+        <button onclick="closePaymentModal()" class="text-slate-300 hover:text-white p-1 rounded-lg cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5">
+        <div class="text-center p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="text-xs text-slate-500 uppercase font-semibold">Amount Payable</p>
+          <p class="text-3xl font-extrabold text-ustedMaroon-900 mt-1">GH₵50.00</p>
+          <p id="modal-student-meta" class="text-xs text-slate-500 mt-1">Emmanuel Darko• AAMUSTED/KUM/2026/04829</p>
+        </div>
+
+        <!-- Payment Channel Selector -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Select Payment Method</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border-2 border-ustedMaroon-700 bg-ustedMaroon-50/40 cursor-pointer pay-method-card">
+              <input type="radio" name="payMethod" value="MTN MoMo" checked onchange="updatePaymentChannelUI()" class="accent-ustedMaroon-700" />
+              <span class="text-xs font-bold text-slate-900">MTN MoMo</span>
+            </label>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-ustedMaroon-400 cursor-pointer pay-method-card">
+              <input type="radio" name="payMethod" value="Telecel Cash" onchange="updatePaymentChannelUI()" class="accent-ustedMaroon-700" />
+              <span class="text-xs font-bold text-slate-900">Telecel Cash</span>
+            </label>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-ustedMaroon-400 cursor-pointer pay-method-card">
+              <input type="radio" name="payMethod" value="AT Money" onchange="updatePaymentChannelUI()" class="accent-ustedMaroon-700" />
+              <span class="text-xs font-bold text-slate-900">AT Money</span>
+            </label>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-ustedMaroon-400 cursor-pointer pay-method-card">
+              <input type="radio" name="payMethod" value="Visa / Mastercard" onchange="updatePaymentChannelUI()" class="accent-ustedMaroon-700" />
+              <span class="text-xs font-bold text-slate-900">Visa / Card</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Phone / Account Input -->
+        <div>
+          <label id="pay-account-label" for="pay-account-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Mobile Money Number</label>
+          <input type="text" id="pay-account-input" value="024 819 3042" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-semibold focus:ring-2 focus:ring-ustedMaroon-600 outline-none" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 leading-relaxed">
+          <strong>Simulated Checkout:</strong> Clicking "Authorize GH₵50.00" simulates instant MoMo/Card approval and triggers automatic room allocation in your affiliated hall.
+        </div>
+[12/15/2026 10:13 PM] Emmanuel Darko: <div class="flex items-center gap-3 pt-1">
+          <button type="button" onclick="closePaymentModal()" class="flex-1 py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" id="confirm-payment-btn" onclick="processSimulatedPayment()" class="flex-1 py-3 px-4 rounded-xl bg-ustedMaroon-800 hover:bg-ustedMaroon-900 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
+            <span>Authorize GH₵50.00</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3">
+    <div class="w-8 h-8 rounded-full bg-ustedGold-500/20 text-ustedGold-400 flex items-center justify-center shrink-0">
+      <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+    </div>
+    <p id="toast-message" class="text-xs sm:text-sm font-medium"></p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT LOGIC                              -->
+  <!-- ========================================================= -->
+    <script >
+    // Complete Profiles & Hall Data for the 3 AAMUSTED Kumasi Campus Halls
+    const STUDENT_PROFILES = {
+      autonomy: {
+        key: "autonomy",
+        name: "Emmanuel Darko",
+        initials: "ED",
+        admissionNumber: "AAMUSTED/KUM/2026/04829",
+        email: "e.darko@st.aamusted.edu.gh",
+        phone: "+233 24 819 3042",
+        program: "B.Sc. Information Technology Education",
+        level: "Level 200",
+        affiliatedHall: "Autonomy Hall",
+        emergencyName: "Mrs. Christine Sey ",
+        emergencyPhone: "+233 20 441 8820",
+        hallInfo: {
+          name: "Autonomy Hall",
+          motto: "Service, Discipline & Academic Excellence • Tanoso Campus",
+          blocksLabel: "Blocks A, B & C",
+          blocks: ["Block A", "Block B", "Block C"],
+          defaultBlock: "Block B",
+          defaultRoomNumber: "Room B-204",
+          defaultFloor: "2nd Floor",
+          defaultBed: "Bed Space 2",
+          porterDesk: "Autonomy Main Gate Lodge (24/7)",
+          facilities: [
+            "24-Hour Air-Conditioned Autonomy Reading Room",
+            "Campus Eduroam High-Speed Fiber Wi-Fi",
+            "Junior Common Room (JCR) & DSTV Lounge",
+            "Borehole Water Reservoir & Backup Generator",
+            "Basketball & Table Tennis Recreation Court"
+          ],
+          contacts: [
+            { name: "Dr. Brian Asuah", role: "Hall Master • Autonomy Hall", contact: "hallmaster.autonomy@aamusted.edu.gh" },
+            { name: "Mrs. Grace Owusu-Ansah", role: "Senior Hall Tutor", contact: "+233 32 205 1140" },
+            { name: "Mr. Joseph Tetteh", role: "Chief Hall Porter (24/7 Lodge)", contact: "+233 24 310 7781" }
+          ],
+          announcements: [
+            {
+              id: "aut-1",
+              title: "2026/2027 Semester 1 Room Allocation & GH₵50.00 Booking Fee",
+              category: "Accommodation",
+              date: "Dec 14, 2026",
+              author: "Autonomy Hall Administration",
+              body: "All affiliated Autonomy Hall students must complete online room booking and settle the GH₵50.00 booking fee prior to reporting at the Autonomy Porter's Lodge on January 11, 2027."
+            },
+            {
+              id: "aut-2",
+              title: "Autonomy Hall JCR Freshmen & Continuing Students Durbar",
+              category: "JCR Activity",
+              date: "Dec 11, 2026",
+              author: "Autonomy Hall JCR",
+ body: "The JCR Executive Council invites all residents to the Semester Opening Durbar at the Autonomy Quadrangle on Saturday, January 16, 2027 at 4:30 PM."
+            },
+            {
+              id: "aut-3",
+              title: "Upgraded Solar Floodlights & Block B Study Lounge Access",
+              category: "Facilities",
+              date: "Dec 08, 2026",
+              author: "Hall Maintenance Unit",
+              body: "Solar perimeter lighting around Blocks A, B, and C has been commissioned alongside extended 24-hour access to the Block B quiet study lounge."
+            },
+            {
+              id: "aut-4",
+              title: "Porter's Lodge Key Collection & Inventory Verification",
+              category: "Porter's Notice",
+              date: "Dec 04, 2026",
+              author: "Senior Hall Porter",
+              body: "Students must present two printed copies of their AAMUSTED Allocation Receipt and valid Student ID card before signing for room keys."
+            }
+          ],
+          roommates: [
+            { name: "Yaw Ofori-Atta", program: "B.Sc. Information Technology Education", id: "AAMUSTED/KUM/2026/04112" },
+            { name: "Daniel Boateng", program: "B.Sc. Automotive Engineering Education", id: "AAMUSTED/KUM/2026/03890" },
+            { name: "Richmond Asare", program: "B.Sc. Accounting Education", id: "AAMUSTED/KUM/2026/04501" }
+          ]
+        }
+      },
+
+      opoku_ware: {
+        key: "opoku_ware",
+        name: "Jeniffer Boateng",
+        initials: "JB",
+        admissionNumber: "AAMUSTED/KUM/2026/05194",
+        email: "j.boateng@st.aamusted.edu.gh",
+        phone: "+233 54 602 9184",
+        program: "B.Sc. Catering and Hospitality Education",
+        level: "Level 300",
+        affiliatedHall: "Opoku Ware II Hall",
+        emergencyName: "Mrs. Akosua Boateng",
+        emergencyPhone: "+233 24 778 1205",
+        hallInfo: {
+          name: "Opoku Ware II Hall",
+          motto: "Royalty, Leadership & Integrity • Tanoso Campus",
+          blocksLabel: "Blocks A, B, C & Royal Wing",
+          blocks: ["Block A", "Block B", "Royal Wing"],
+          defaultBlock: "Block A",
+          defaultRoomNumber: "Room A-108",
+          defaultFloor: "1st Floor",
+          defaultBed: "Bed Space 1",
+          porterDesk: "Opoku Ware II Central Porter's Desk",
+          facilities: [
+            "Opoku Ware II Executive Study Hall & E-Library",
+            "High-Speed Campus Wi-Fi Coverage",
+            "Spacious Junior Common Room (JCR) & Kitchenette",
+            "24/7 Mechanized Borehole & Standby Plant",
+            "Volleyball & Badminton Courts"
+          ],
+          contacts: [
+            { name: "Prof. (Mrs.) Beatrix Mensah-Bonsu", role: "Hall Master • Opoku Ware II Hall", contact: "hallmaster.opokuware@aamusted.edu.gh" },
+            { name: "Dr. Isaac K. Frimpong", role: "Senior Hall Tutor", contact: "+233 32 205 2290" },
+            { name: "Madam Comfort Yeboah", role: "Senior Hall Porter", contact: "+233 24 991 3340" }
+          ],
+          announcements: [
+            {
+              id: "ow-1",
+              title: "Opoku Ware II Hall 2026/2027 Room Booking Window Open",
+              category: "Accommodation",
+              date: "Dec 14, 2026",
+              author: "Opoku Ware II Hall Office",
+              body: "Affiliated Opoku Ware II Hall students are reminded to pay the GH₵50.00 booking fee online to secure instant room allocation ahead of January reopening."
+            },
+            {
+              id: "ow-2",
+              title: "Royal Hall Week Planning Committee Inauguration",
+              category: "Hall Activity",
+              date: "Dec 10, 2026",
+              author: "Opoku Ware II JCR",
+              body: "All interested residents should pick up committee nomination forms at the JCR Secretariat before Friday."
+    </script>

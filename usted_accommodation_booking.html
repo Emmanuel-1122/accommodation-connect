@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USTED Accommodation Connect | Booking</title>
+
+</head>
+<body>
+<header>
+  <h1>USTED Accommodation Connect</h1>
+  <p>Check your allocated hall and find alternative private accommodation.</p>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>Student accommodation booking</h2>
+    <p>Enter your details and the hall stated on your admission letter. If that hall is full, you can view private hostel options below.</p>
+  </section>
+
+  <section class="panel">
+    <h3>1. Check your allocated hall</h3>
+    <form id="checkForm">
+      <div class="form-grid">
+        <div>
+          <label for="studentName">Full name</label>
+          <input id="studentName" required placeholder="Enter your full name">
+        </div>
+        <div>
+          <label for="admissionNo">Admission number</label>
+          <input id="admissionNo" required placeholder="Enter your admission number">
+        </div>
+        <div class="field-full">
+          <label for="allocatedHall">Hall on your admission letter</label>
+          <select id="allocatedHall" required>
+            <option value="">Choose your allocated hall</option>
+            <option>Opoku Ware Hall</option>
+            <option>Atwima Hall</option>
+            <option>Atonomy Hall</option>
+          </select>
+        </div>
+        <div class="field-full">
+          <button class="primary" type="submit">Check availability</button>
+        </div>
+      </div>
+    </form>
+    <div id="hallMessage" class="notice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h3>2. University hall availability</h3>
+    <p class="small">Sample demonstration figures only. Replace these with verified, current figures supplied by the university.</p>
+    <div class="hall-grid">
+      <article class="hall">
+        <h4>Opoku Ware Hall</h4><p>Capacity: 100 beds</p><p>Occupied: 100</p>
+        <span class="status full">Full</span>
+      </article>
+      <article class="hall">
+        <h4>Atwima Hall</h4><p>Capacity: 120 beds</p><p>Occupied: 90</p>
+        <span class="status available">30 spaces shown</span>
+      </article>
+      <article class="hall">
+        <h4>Atonomy Hall</h4><p>Capacity: 80 beds</p><p>Occupied: 80</p>
+        <span class="status full">Full</span>
+      </article>
+    </div>
+  </section>
+
+  <section id="hostelSection" class="panel hidden">
+    <h3>3. Private hostels</h3>
+    <p class="small">These are sample listings for the prototype. Confirm availability and terms with the hostel before accepting payment.</p>
+    <div class="hostel-grid">
+      <article class="hostel">
+        <h4>Campus View Hostel</h4>
+        <p>Room type: Shared room</p><p>Facilities: Wi-Fi, water, security</p>
+        <div class="price">GH₵2,000</div>
+        <p>Sample price for the accommodation period.</p>
+        <button class="primary bookBtn" data-hostel="Campus View Hostel" data-price="2000">Select room</button>
+      </article>
+      <article class="hostel">
+        <h4>Peaceful Stay Hostel</h4>
+        <p>Room type: Single room</p><p>Facilities: Water, study area, security</p>
+        <div class="price">GH₵2,800</div>
+        <p>Sample price for the accommodation period.</p>
+        <button class="primary bookBtn" data-hostel="Peaceful Stay Hostel" data-price="2800">Select room</button>
+      </article>
+      <article class="hostel">
+        <h4>Student Haven Hostel</h4>
+        <p>Room type: Shared room</p><p>Facilities: Wi-Fi, kitchenette, security</p>
+        <div class="price">GH₵1,600</div>
+        <p>Sample price for the accommodation period.</p>
+        <button class="primary bookBtn" data-hostel="Student Haven Hostel" data-price="1600">Select room</button>
+      </article>
+    </div>
+  </section>
+
+  <section id="bookingSection" class="panel hidden">
+    <h3>4. Make a reservation</h3>
+    <form id="bookingForm">
+      <div class="form-grid">
+        <div><label for="bookingStudent">Student name</label><input id="bookingStudent" required></div>
+        <div><label for="bookingAdmission">Admission number</label><input id="bookingAdmission" required></div>
+        <div><label for="selectedHostel">Selected hostel</label><input id="selectedHostel" readonly></div>
+        <div><label for="bookingEmail">Email address</label><input id="bookingEmail" type="email" required placeholder="you@example.com"></div>
+        <div class="field-full"><label for="bookingPhone">Phone number</label><input id="bookingPhone" type="tel" required placeholder="Enter your phone number"></div>
+      </div>
+      <div class="summary">
+        <p>Accommodation price: <strong id="totalPrice">GH₵0</strong></p>
+        <p>50% reservation deposit: <strong id="depositPrice">GH₵0</strong></p>
+        <p>Remaining balance: <strong id="balancePrice">GH₵0</strong></p>
+        <p class="small">The deposit shown is an example only. The hostel must approve the booking and confirm its refund and payment terms before any real payment is collected.</p>
+      </div>
+      <p style="margin:16px 0"><label style="font-weight:400"><input id="terms" type="checkbox" required style="width:auto"> I understand this is a demonstration booking and availability must be confirmed by the hostel.</label></p>
+      <button class="primary" type="submit">Submit reservation request</button>
+    </form>
+    <div id="bookingMessage" class="notice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h3>Important information</h3>
+    <p class="small">This is a front-end prototype. It does not connect to the university accommodation database, verify admission numbers, store bookings permanently, or process payments. For a live service, connect it to a secure backend and database, verify hostel owners, prevent double-booking, and use an approved payment provider. Do not collect real deposits through this demo.</p>
+  </section>
+</main>
+<footer>USTED Accommodation Connect — Student accommodation prototype</footer>
+
+</body>
+</html>

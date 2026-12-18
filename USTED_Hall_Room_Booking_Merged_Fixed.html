@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+<title>USTED Hall Room Booking</title>
+
+</head>
+<body>
+<header>
+  <h1>USTED Hall Room Booking</h1>
+  <p>Book an available room in your affiliated university hall.</p>
+</header>
+<main>
+  <section class="intro">
+    <h2>Student accommodation reservation</h2>
+    <p>Choose your affiliated hall and room category, submit your student details, and pay the booking fee. Each room accommodates four students and uses a shared washroom.</p>
+  </section>
+
+  <div class="steps">
+    <div class="step"><b>1. Student verification</b>Enter your student and hall details.</div>
+    <div class="step"><b>2. Room and fee</b>Choose the correct male/female room category and pay the booking fee.</div>
+    <div class="step"><b>3. Room confirmation</b>View your allocated room number and prepare an email/SMS notification.</div>
+  </div>
+
+  <section class="panel">
+    <h3>1. Student and hall details</h3>
+    <form id="studentForm">
+      <div class="grid">
+        <div><label for="fullName">Full name</label><input id="fullName" required placeholder="Enter your full name"></div>
+        <div><label for="studentId">Student ID / Admission number</label><input id="studentId" required placeholder="Enter your student ID"></div>
+        <div><label for="hall">Affiliated hall</label>
+          <select id="hall" required><option value="">Select your affiliated hall</option><option>Atwima Hall</option><option>Opoku Ware Hall</option><option>Autonomy Hall</option></select>
+        </div>
+        <div><label for="gender">Room category</label>
+          <select id="gender" required><option value="">Select room category</option><option value="Male">Male</option><option value="Female">Female</option></select>
+        </div>
+        <div><label for="phone">Phone number</label><input id="phone" type="tel" required placeholder="e.g. 024 123 4567"></div>
+        <div><label for="email">Email address</label><input id="email" type="email" required placeholder="name@example.com"></div>
+        <div class="full"><button class="primary" type="submit">Check room availability</button></div>
+      </div>
+    </form>
+    <div id="availabilityMessage" class="notice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="roomSection" class="panel hidden">
+    <h3>2. Room details and booking fee</h3>
+    <div class="room-cards">
+      <article class="room-card"><span class="badge">FOUR STUDENTS PER ROOM</span><h4>Shared hall room</h4><p class="small">One room shared by four students of the selected room category.</p><p><b>Washroom:</b> Shared washroom</p><p><b>Room category:</b> <span id="roomCategoryText">—</span></p></article>
+      <article class="room-card"><span class="badge">BOOKING FEE</span><div class="fee" id="feeDisplay">GH₵100.00</div><p class="small">One-time reservation fee for this demonstration. Confirm the official fee with the university before using a live payment service.</p></article>
+    </div>
+    <div class="summary">
+      <p>Hall: <strong id="summaryHall">—</strong></p>
+      <p>Room category: <strong id="summaryGender">—</strong></p>
+      <p>Room capacity: <strong>4 students</strong></p>
+      <p>Washroom: <strong>Shared</strong></p>
+      <p>Booking fee due: <strong id="summaryFee">GH₵100.00</strong></p>
+    </div>
+    <button id="payButton" class="green" type="button">Proceed to pay booking fee</button>
+    <p class="small">Demo only: this button simulates a successful payment. It does not charge money. Connect an approved payment gateway before accepting real payments.</p>
+    <div id="paymentMessage" class="notice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="confirmationSection" class="panel hidden">
+    <h3>3. Booking confirmation</h3>
+    <div class="confirmation">
+      <b>Booking successful (demonstration)</b>
+      <div class="room-number" id="allocatedRoom">Room —</div>
+      <p id="confirmationText"></p>
+      <p><b>Booking reference:</b> <span id="bookingReference"></span></p>
+    </div>
+    <div class="divider"></div>
+    <h3>4. Room notification</h3>
+    <p class="small">The message below contains the allocated room number. Choose an option to open a pre-filled email or SMS on your device.</p>
+    <div class="summary" id="messagePreview"></div>
+    <div class="actions">
+      <button class="primary" id="emailButton" type="button">Send / open email</button>
+      <button class="secondary" id="smsButton" type="button">Send / open SMS</button>
+      <button class="secondary" id="copyButton" type="button">Copy message</button>
+    </div>
+    <p class="small">Email/SMS links open your device's mail or messaging app; this static page cannot send messages automatically. Automatic delivery requires a secure server and an email/SMS provider.</p>
+    <div id="notificationMessage" class="notice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h3>Important system information</h3>
+    <p class="small">This is a front-end prototype based on your supplied USTED Accommodation Connect page. The original page contained sample hall availability and private hostel listings; this version focuses on university hall rooms only. fileciteturn0file0L89-L110</p>
+    <p class="small">The demo creates sample room numbers in the browser. A real deployment must verify each student ID against the university's official records, maintain a central room inventory with four occupants maximum, prevent duplicate bookings, record actual payment confirmation, and send notifications through a backend. Do not rely on this browser-only demo for real room allocation.</p>
+  </section>
+</main>
+<footer>USTED Hall Room Booking — Accommodation reservation prototype</footer>
+
+
+<div id="paymentModal" class="payment-modal hidden" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+  <div class="payment-dialog">
+    <h3 id="paymentTitle">Complete booking payment</h3>
+    <p class="small">Booking fee: <strong id="modalPaymentAmount">GH₵100.00</strong></p>
+
+    <label class="field-label">Select payment method</label>
+    <div class="payment-methods">
+      <label class="payment-method"><input type="radio" name="payMethod" value="MTN MoMo" checked> <span>MTN MoMo</span></label>
+      <label class="payment-method"><input type="radio" name="payMethod" value="Telecel Cash"> <span>Telecel Cash</span></label>
+      <label class="payment-method"><input type="radio" name="payMethod" value="AT Money"> <span>AT Money</span></label>
+      <label class="payment-method"><input type="radio" name="payMethod" value="Visa / Mastercard"> <span>Visa / Mastercard</span></label>
+    </div>
+
+    <label id="pay-account-label" class="field-label" for="pay-account-input">Mobile Money Number</label>
+    <input type="text" id="pay-account-input" autocomplete="off" placeholder="Enter mobile money number">
+
+    <div class="payment-note">
+      <strong>Simulated Checkout:</strong> This prototype does not charge money or contact a bank/mobile-money provider.
+      Authorizing here only records a demonstration payment and proceeds to the sample room allocation.
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="cancel-payment-btn" class="secondary">Cancel</button>
+      <button type="button" id="confirm-payment-btn" class="green">Authorize GH₵100.00</button>
+    </div>
+    <p id="modalPaymentMessage" class="small" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+
+</body>
+</html>

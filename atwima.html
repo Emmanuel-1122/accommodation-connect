@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Atwima Hall, UEW-K Kumasi — hall information, photos and location.">
+        <link rel="stylesheet" href="hall style.css">
+  <script src="hall script.js" defer></script>
+
+    <title>Atwima Hall | UEW-K Kumasi</title>
+</head>
+
+<body>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="topbar">
+
+        <div class="brand">
+            <span class="brandmark">A</span>
+            <span>Atwima Hall</span>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+            <a href="#home" class="active">⌂ Home</a>
+            <a href="#location">⌖ Map</a>
+            <a href="#about">About</a>
+            <a href="#reviews">Reviews</a>
+        </nav>
+
+        <button class="login" id="contactBtn">
+            <a href="USTED_Hall_Room_Booking_Merged_Fixed.html">
+                BOOKING
+            </a>
+        </button>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main id="home">
+
+        <!-- BREADCRUMB -->
+        <div class="crumb">
+            <a href="#home">UEW-K</a>
+            　›　
+            Halls
+            　›　
+            <strong>Atwima Hall</strong>
+        </div>
+
+
+        <!-- PAGE TITLE -->
+        <div class="title-row">
+
+            <div>
+                <h1>Atwima Hall</h1>
+
+                <div class="location">
+                    <span>⌖</span>
+                    M8WC+M5H UEW-K, Kumasi
+                </div>
+            </div>
+
+            <button class="share-top" id="shareBtn">
+                ♧　Share
+            </button>
+
+        </div>
+
+
+        <!-- PHOTO GALLERY -->
+        <section class="gallery" aria-label="Atwima Hall photo gallery">
+
+            <!-- MAIN PHOTO -->
+            <div class="photo">
+
+                <img src="images/hall-main.jpg"
+                    alt="Front view of Atwima Hall">
+
+                <button aria-label="Open main photo"
+                    data-photo="0">
+                </button>
+
+            </div>
+
+
+            <!-- SECOND PHOTO -->
+            <div class="photo">
+
+                <img src="images/hall-side.jpg"
+                    alt="Atwima Hall grounds">
+
+                <button aria-label="Open second photo"
+                    data-photo="1">
+                </button>
+
+            </div>
+
+
+            <!-- THIRD PHOTO -->
+            <div class="photo">
+
+                <img src="images/hall-interior.jpg"
+                    alt="Aerial view of Atwima Hall and campus">
+
+                <button aria-label="Open third photo"
+                    data-photo="2">
+                </button>
+
+            </div>
+
+
+            <!-- GALLERY ACTIONS -->
+            <div class="gallery-actions">
+
+                <button class="circle"
+                    id="favourite"
+                    aria-label="Save Atwima Hall">
+                    ♡
+                </button>
+
+            </div>
+
+
+            <button class="view-all" id="viewAll">
+                ▦　View all photos
+            </button>
+
+        </section>
+
+
+        <!-- CONTENT GRID -->
+        <div class="content-grid">
+
+            <!-- LEFT CONTENT -->
+            <section>
+
+                <!-- ABOUT SECTION -->
+                <h2 class="section-title" id="about">
+                    About This Hall
+                </h2>
+
+                <p class="about">
+                    Welcome to Atwima Hall at UEW-K, Kumasi.
+                    Use this page to explore hall photographs and
+                    find the hall's location. Add your own photographs
+                    to the website folder to complete the gallery.
+                </p>
+
+
+                <!-- INFORMATION TABS -->
+                <div class="tabs"
+                    role="tablist"
+                    aria-label="Hall information">
+
+                    <button class="tab"
+                        role="tab"
+                        aria-selected="true"
+                        data-tab="overview">
+                        Overview
+                    </button>
+
+                    <button class="tab"
+                        role="tab"
+                        aria-selected="false"
+                        data-tab="photos">
+                        Photos
+                    </button>
+
+                    <button class="tab"
+                        role="tab"
+                        aria-selected="false"
+                        data-tab="reviews">
+                        Reviews
+                    </button>
+
+                </div>
+
+
+                <!-- OVERVIEW PANEL -->
+                <div class="panel active"
+                    id="overview"
+                    role="tabpanel">
+
+                    <div class="info-list">
+
+                        <div class="info">
+                            <small>Property</small>
+                            <strong>Atwima Hall</strong>
+                        </div>
+
+                        <div class="info">
+                            <small>Institution</small>
+                            <strong>UEW-K</strong>
+                        </div>
+
+                        <div class="info">
+                            <small>Location</small>
+                            <strong>M8WC+M5H, Kumasi</strong>
+                        </div>
+
+                        <div class="info">
+                            <small>Category</small>
+                            <strong>Student hall</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PHOTOS PANEL -->
+                <div class="panel"
+                    id="photos"
+                    role="tabpanel">
+
+                    <p class="about">
+                        Select any photograph above to view it.
+                        To add your own, place your images in the
+                        <code>images</code> folder using the filenames
+                        shown in the website package.
+                    </p>
+
+                    <button class="secondary" id="photosOpen">
+                        Open photo gallery
+                    </button>
+
+                </div>
+
+
+                <!-- REVIEWS PANEL -->
+                <div class="panel"
+                    id="reviews"
+                    role="tabpanel">
+
+                    <h3>Share your experience</h3>
+
+                    <form class="review-form" id="reviewForm">
+
+                        <!-- STAR RATING -->
+                        <div>
+
+                            <div class="stars"
+                                id="starPicker"
+                                aria-label="Choose a star rating">
+
+                                <button type="button" data-star="1">★</button>
+                                <button type="button" data-star="2">★</button>
+                                <button type="button" data-star="3">★</button>
+                                <button type="button" data-star="4">★</button>
+                                <button type="button" data-star="5">★</button>
+
+                            </div>
+
+                            <small id="ratingHint">
+                                Select a rating
+                            </small>
+
+                        </div>
+
+
+                        <!-- REVIEW NAME -->
+                        <input
+                            id="reviewName"
+                            placeholder="Your name"
+                            maxlength="60"
+                            required
+                        >
+
+
+                        <!-- REVIEW MESSAGE -->
+                        <textarea
+                            id="reviewText"
+                            placeholder="Write a review"
+                            rows="3"
+                            maxlength="500"
+                            required>
+                        </textarea>
+
+
+                        <!-- SUBMIT REVIEW -->
+                        <button class="secondary" type="submit">
+                            Post review
+                        </button>
+
+                    </form>
+
+
+                    <!-- REVIEW LIST -->
+                    <div id="reviewList" aria-live="polite"></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RIGHT SIDEBAR / LOCATION -->
+            <aside class="side-card" id="location">
+
+                <h3>Location</h3>
+
+                <div class="map-preview">
+
+                    <div>
+
+                        <div style="font-size:30px">
+                            📍
+                        </div>
+
+                        <strong>Atwima Hall</strong>
+
+                        <br>
+
+                        <span>M8WC+M5H UEW-K, Kumasi</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- GOOGLE MAPS DIRECTIONS -->
+                <a class="primary"
+                    target="_blank"
+                    rel="noopener"
+                    href="https://www.google.com/maps/search/?api=1&query=M8WC%2BM5H%20UEW-K%2C%20Kumasi">
+
+                    Get Directions ↗
+
+                </a>
+
+
+                <p class="about"
+                    style="font-size:14px; margin-bottom:0">
+
+                    Open the map to view directions to the supplied location.
+
+                </p>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        Atwima Hall · UEW-K, Kumasi
+
+        <span style="float:right">
+            Hall information and photo gallery
+        </span>
+
+    </footer>
+
+
+    <!-- PHOTO VIEWER MODAL -->
+    <div class="modal"
+        id="photoModal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Photo viewer">
+
+        <div class="modal-inner">
+
+            <!-- CLOSE BUTTON -->
+            <button class="modal-close"
+                id="modalClose"
+                aria-label="Close">
+                ×
+            </button>
+
+
+            <!-- PREVIOUS PHOTO -->
+            <button class="modal-prev"
+                id="modalPrev"
+                aria-label="Previous photo">
+                ‹
+            </button>
+
+
+            <!-- MODAL IMAGE -->
+            <img id="modalImage"
+                alt="Hall photograph">
+
+
+            <!-- NEXT PHOTO -->
+            <button class="modal-next"
+                id="modalNext"
+                aria-label="Next photo">
+                ›
+            </button>
+
+
+            <!-- IMAGE CAPTION -->
+            <div class="modal-caption" id="modalCaption"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- NOTIFICATION TOAST -->
+    <div class="toast"
+        id="toast"
+        role="status">
+    </div>
+
+
+</body>
+</html>

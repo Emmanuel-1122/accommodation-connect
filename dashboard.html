@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="USTED Accommodation Connect Student Dashboard">
+
+    <title>Student Dashboard | USTED Accommodation Connect</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="hostel style.css">
+
+    <!-- External JavaScript -->
+    <script src="hostel script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <header class="topbar">
+
+        <a class="brand" href="index.html">
+            <span class="brand-icon">⌂</span>
+
+            <span>
+                <b>USTED</b>
+                <small>Accommodation Connect</small>
+            </span>
+        </a>
+
+        <nav>
+            <a href="index.html#hostels">Browse Hostels</a>
+            <a href="dashboard.html" aria-current="page">My Dashboard</a>
+        </nav>
+
+        <a class="button small" href="index.html">
+            New Reservation
+        </a>
+
+    </header>
+
+
+    <!-- ================= MAIN DASHBOARD ================= -->
+    <main class="dashboard section">
+
+        <!-- Dashboard Heading -->
+        <div class="dash-heading">
+
+            <div>
+                <p class="eyebrow">STUDENT PORTAL</p>
+
+                <h1>My Dashboard</h1>
+
+                <p class="muted" id="welcomeText">
+                    Your bookings, room allocation and updates
+                    in one place.
+                </p>
+            </div>
+
+            <button id="clearDemo" class="button button-light">
+                Clear Demo Data
+            </button>
+
+        </div>
+
+
+        <!-- ================= DASHBOARD GRID ================= -->
+        <div class="dash-grid">
+
+            <!-- Student Profile -->
+            <section class="panel profile-panel">
+
+                <h2>My Profile</h2>
+
+                <div id="profileContent" class="empty">
+                    No student profile yet.
+                    Start a reservation to register your details.
+                </div>
+
+            </section>
+
+
+            <!-- Student Reservation -->
+            <section class="panel booking-panel">
+
+                <h2>My Reservation</h2>
+
+                <div id="bookingContent" class="empty">
+
+                    You do not have a reservation yet.
+
+                    <a href="index.html#hostels">
+                        Browse Available Hostels
+                    </a>.
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- ================= NOTIFICATIONS ================= -->
+        <section class="panel notifications-panel">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h2>Notifications</h2>
+
+                    <p class="muted">
+                        Updates about your reservation,
+                        14-day full-payment deadline
+                        and room allocation.
+                    </p>
+                </div>
+
+                <span id="notificationCount" class="count-pill">
+                    0 updates
+                </span>
+
+            </div>
+
+
+            <!-- Notification List -->
+            <div id="notificationList" class="notification-list">
+
+                <p class="empty">
+                    Your notifications will appear here.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= DISCLAIMER ================= -->
+        <p class="disclaimer">
+
+            This is a browser-based demonstration dashboard.
+            Data is stored on this device only.
+
+            Production use requires secure accounts,
+            a server database, verified payment processing
+            and server-side room allocation.
+
+        </p>
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+
+        <span>
+            © <span id="year"></span>
+            USTED Accommodation Connect
+        </span>
+
+        <a href="index.html">Home</a>
+
+    </footer>
+
+</body>
+</html>
